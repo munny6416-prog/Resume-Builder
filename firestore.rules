@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global safe net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { 
+      return isSignedIn() && 
+             request.auth.token.get('email', '').lower() == 'munny6416@gmail.com' && 
+             request.auth.token.get('email_verified', false) == true;
+    }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // 1. Templates (Public Read)
+    match /templates/{templateId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 2. Blogs (Public Read)
+    match /blogs/{blogId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 3. User Profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && (incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'experienceLevel', 'updatedAt']));
+    }
+
+    // 4. Resumes
+    match /resumes/{resumeId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid 
+                    && incoming().userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // 5. Analytics (Public Write)
+    match /analytics/{eventId} {
+      allow create: if true;
+      allow read: if isAdmin();
+    }
+
+    // Connection test
+    match /_connection_test_/{docId} {
+      allow read: if true;
+    }
+  }
+}
+
+

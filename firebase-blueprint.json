@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User account information and preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "experienceLevel": { "type": "string", "enum": ["fresher", "experienced"] }
+      },
+      "required": ["uid", "email"]
+    },
+    "Resume": {
+      "title": "Resume",
+      "description": "Resume data and styling preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "templateId": { "type": "string" },
+        "content": {
+          "type": "object",
+          "properties": {
+            "personalInfo": { "type": "object" },
+            "experience": { "type": "array" },
+            "education": { "type": "array" },
+            "skills": { "type": "array" },
+            "projects": { "type": "array" },
+            "summary": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "templateId", "content"]
+    },
+    "BlogPost": {
+      "title": "Blog Post",
+      "description": "Career advice and resume writing tips",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "content": { "type": "string" },
+        "author": { "type": "string" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "tags": { "type": "array" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["title", "slug", "content", "author"]
+    },
+    "AnalyticsEvent": {
+      "title": "Analytics Event",
+      "description": "Tracks user actions like downloads and project creations",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "metadata": { "type": "object" }
+      },
+      "required": ["eventType", "timestamp"]
+    },
+    "ResumeTemplate": {
+      "title": "Resume Template",
+      "description": "Definition of a resume template including layout and style metadata",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "isPremium": { "type": "boolean" },
+        "popularity": { "type": "number" }
+      },
+      "required": ["name", "description", "category"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile data"
+    },
+    "/resumes/{resumeId}": {
+      "schema": "Resume",
+      "description": "User resume documents"
+    },
+    "/blogs/{blogId}": {
+      "schema": "BlogPost",
+      "description": "Blog posts for career advice"
+    },
+    "/analytics/{eventId}": {
+      "schema": "AnalyticsEvent",
+      "description": "Recorded usage statistics"
+    },
+    "/templates/{templateId}": {
+      "schema": "ResumeTemplate",
+      "description": "Available resume templates"
+    }
+  }
+}
